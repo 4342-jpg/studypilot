@@ -1,0 +1,35 @@
+name: Build unsigned iOS IPA (no Mac needed)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build unsigned IPA
+        run: |
+          chmod +x Scripts/build-ios.sh
+          bash Scripts/build-ios.sh
+
+      - name: Upload build log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload IPA (unsigned)
+        uses: actions/upload-artifact@v7
+        with:
+          name: StudyPilot-unsigned-ipa
+          path: build/StudyPilot-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
