@@ -117,11 +117,15 @@ Sideloadly 的 **Automatic app refreshing** 会由后台 Daemon 在 IPA 快过�
 
 ## 验证状态（如实说明）
 
-- 工程配置 `project.yml` / 工作流 YAML 已在本机做过语法校验。
-- **没有**在 macOS 上实际编译过；第一次以 GitHub Actions 的运行结果为准。
-- 没有在你的 iPhone 上实际安装、也没有真机测试 ReplayKit 广播与 OCR。
+- 工程配置 `project.yml` / 工作流 YAML 已做过语法校验。
+- **GitHub Actions 已实际编译成功**（2026-12-28，run 52315995253，macos-latest，7 个步骤全绿）。
+  产物 `StudyPilot-unsigned.ipa` 已下载到本地 `build/`：主 App + `PlugIns/StudyPilotBroadcast.appex`
+  结构正确，两个 Info.plist 的 Bundle ID、扩展点、principal class 均已核对。
+- 还没有在你的 iPhone 上实际安装，也没有真机测试 ReplayKit 广播与 OCR。
 - Sideloadly 对 ReplayKit 广播扩展的签名与安装属于“按文档推断”，装完后看
   主界面是否显示“扩展：...”即可确认扩展是否就位。
+- 本地 Windows 缺少 Apple 的 `usbmuxd`（iTunes 安装需要管理员权限），目前无法从这台机器
+  USB 侧载；装好 Apple 官方 web 版 iTunes + Sideloadly 后即可。
 
 ## 常见问题
 
