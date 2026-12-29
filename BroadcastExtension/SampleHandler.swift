@@ -164,7 +164,6 @@ final class SampleHandler: RPBroadcastSampleHandler {
         content.title = "答案：\(answer)"
         content.body = String(body.prefix(900))
         content.sound = UNNotificationSound(named: UNNotificationSoundName("studypilot_answer.wav"))
-        content.interruptionLevel = .timeSensitive
 
         let request = UNNotificationRequest(
             identifier: "StudyPilot-\(question.id)-\(Int(now))",
