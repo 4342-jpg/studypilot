@@ -18,12 +18,19 @@ final class NotificationManager: ObservableObject {
 
     private func requestPermission() async {
         do {
-            let granted = try await UNUserNotificationCenter.current()
-                .requestAuthorization(options: [.alert, .sound, .badge])
+            let center = UNUserNotificationCenter.current()
+            let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+            let settings = await center.notificationSettings()
+            NSLog("[StudyPilot] app notification granted=%@ status=%d alert=%d sound=%d",
+                  granted ? "1" : "0",
+                  settings.authorizationStatus.rawValue,
+                  settings.alertSetting.rawValue,
+                  settings.soundSetting.rawValue)
             if !granted {
                 statusMessage = "通知权限未开启，请在 iPhone 设置中允许通知"
             }
         } catch {
+            NSLog("[StudyPilot] app notification auth error: %@", error.localizedDescription)
             statusMessage = "申请通知权限失败：\(error.localizedDescription)"
         }
     }

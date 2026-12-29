@@ -7,13 +7,24 @@ struct QuizMatch {
 }
 
 enum QuizMatcher {
+    /// 返回最优题目。
+    ///
+    /// 题库里有 21 组题干完全相同的重复题（共 42 条），它们的选项/答案有时一致、
+    /// 有时只差一个选项。旧实现把「不同 id 的同一道题」当成两个候选来算 margin，
+    /// 结果 top1 = top2，margin = 0，永远过不了 `minimumScoreMargin`。
+    ///
+    /// 这里先按「题干 + 选项」归一化成内容指纹：同一道题的重复条目视为同一条，
+    /// 只在真正不同的题之间比 margin。
     static func bestMatch(ocrText: String, questions: [QuizQuestion]) -> QuizMatch? {
         let observed = normalize(ocrText)
         guard observed.count >= 8 else { return nil }
 
-        let ranked = questions.compactMap { question -> (QuizQuestion, Double)? in
+        var contentBest: [String: (QuizQuestion, Double)] = [:]
+        var order: [String] = []
+
+        for question in questions {
             let stem = normalize(question.stem)
-            guard stem.count >= 6 else { return nil }
+            guard stem.count >= 6 else { continue }
 
             let stemScore = coverage(target: stem, observed: observed)
             let optionPairs = question.options.map { normalize($0.text) }.filter { $0.count >= 3 }
@@ -31,9 +42,27 @@ enum QuizMatcher {
 
             // 题干权重更高，选项作为辅助证据。
             let score = min(1.0, stemScore * 0.82 + optionScore * 0.18)
-            return (question, score)
+
+            let normalizedOptions = question.options
+                .map { normalize($0.text) }
+                .sorted()
+                .joined(separator: "|")
+            let contentKey = "\(stem)#\(normalizedOptions)"
+
+            if let existing = contentBest[contentKey] {
+                // 同内容重复题：保留 id 更靠前/分数更高的那条，不让它拉低 margin。
+                if score > existing.1 {
+                    contentBest[contentKey] = (question, score)
+                }
+            } else {
+                contentBest[contentKey] = (question, score)
+                order.append(contentKey)
+            }
         }
-        .sorted { $0.1 > $1.1 }
+
+        let ranked = order
+            .compactMap { contentBest[$0] }
+            .sorted { $0.1 > $1.1 }
 
         guard let first = ranked.first else { return nil }
         let secondScore = ranked.dropFirst().first?.1 ?? 0
