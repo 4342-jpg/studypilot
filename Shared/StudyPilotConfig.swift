@@ -16,9 +16,9 @@ enum StudyPilotConfig {
 
     static let questionBankFileName = "quizbank.json"
 
-    static let minimumMatchScore = 0.62
-    static let minimumScoreMargin = 0.08
-    static let notificationCooldown: TimeInterval = 25
+    static let minimumMatchScore = 0.55
+    static let minimumScoreMargin = 0.05
+    static let notificationCooldown: TimeInterval = 8
 
     /// 解析入口：优先使用显式配置，其次自动发现内嵌的广播扩展。
     static func resolvedBroadcastExtensionBundleID() -> String? {

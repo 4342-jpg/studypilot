@@ -151,7 +151,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         defaults.set(now, forKey: "lastNotificationTime")
 
         let answer = question.resolvedAnswer.isEmpty ? "题库未提供答案" : question.resolvedAnswer
-        var body = "答案：\(answer)\n\(question.stem)"
+        var body = question.stem
         if !question.knowledge.isEmpty {
             body += "\n知识点：\(question.knowledge)"
         }
@@ -160,9 +160,11 @@ final class SampleHandler: RPBroadcastSampleHandler {
         }
 
         let content = UNMutableNotificationContent()
-        content.title = "StudyPilot 识别到题目"
+        // 屏幕共享期间 iOS 禁止弹出横幅；把答案放进标题，便于在通知中心一眼读到。
+        content.title = "答案：\(answer)"
         content.body = String(body.prefix(900))
-        content.sound = .default
+        content.sound = UNNotificationSound(named: UNNotificationSoundName("studypilot_answer.wav"))
+        content.interruptionLevel = .timeSensitive
 
         let request = UNNotificationRequest(
             identifier: "StudyPilot-\(question.id)-\(Int(now))",

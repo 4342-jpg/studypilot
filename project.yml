@@ -25,6 +25,8 @@ targets:
       - path: Shared
       - path: Resources/quizbank.json
         buildPhase: resources
+      - path: Resources/studypilot_answer.wav
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studypilot.app.StudyPilot
@@ -50,6 +52,8 @@ targets:
       - path: BroadcastExtension
       - path: Shared
       - path: Resources/quizbank.json
+        buildPhase: resources
+      - path: Resources/studypilot_answer.wav
         buildPhase: resources
     settings:
       base:
